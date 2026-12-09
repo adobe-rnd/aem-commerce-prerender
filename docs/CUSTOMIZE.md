@@ -1,5 +1,28 @@
 # Rendering Logic & Customizations
 
+## JSON-LD: use plain text, not HTML
+
+This guidance applies to both the [PDP JSON-LD generator](/actions/pdp-renderer/ldJson.js) and the [PLP JSON-LD generator](/actions/plp-renderer/ldJson.js), including any custom schemas you add.
+
+Use plain text in JSON-LD text properties, including product `description` values and custom `FAQPage` answer `text`. Keep paragraphs, lists, emphasis, and links in the visible HTML body, not in JSON-LD strings. This is guidance for publishing through Bring Your Own Markup (BYOM) on Edge Delivery Services, not a restriction in JSON-LD syntax.
+
+### Why HTML doesn't belong in these values
+
+JSON-LD is embedded in a `<script type="application/ld+json">` element. The browser doesn't execute that data as JavaScript, but the HTML parser still recognizes a literal `</script>` sequence as the end of the element. Untrusted content could close the element and inject markup, creating a cross-site scripting (XSS) risk. See the [HTML standard's script-content restrictions](https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements).
+
+Edge Delivery Services processes incoming BYOM HTML rather than serving it unchanged. HTML in JSON-LD values can be encoded during preview or publication even if the generated file in App Builder storage contains literal tags. Treat this protective encoding as expected behavior. Change the generated data rather than bypassing publication protections or decoding the published values to restore HTML. For details, see [Keep HTML out of JSON-LD](https://experienceleague.adobe.com/en/tools/commerce-storefront/setup/configuration/aem-prerender/#keep-html-out-of-json-ld) in the Commerce Storefront documentation.
+
+### Customization checklist
+
+- Convert rich-text source fields to readable plain text before assigning them to JSON-LD. Preserve word boundaries and the meaning of list items; don't copy HTML or HTML-encoded tags into the value.
+- Render the formatted version, including product and policy links, in the visible page body using the PDP or PLP templates. Keep the structured data consistent with that visible content.
+- Escape the serialized JSON before it reaches `{{{ ldJson }}}` in `head.hbs`, for example `JSON.stringify(data).replace(/</g, '\\u003c')`. The default renderers don't do this, and only `description` is tag-stripped; `name`, `sku`, variant attributes, bundle option titles, `brand`, and breadcrumb names are inserted as-is. Plain-text conversion doesn't replace output escaping.
+- Check the JSON-LD and visible body in both the preview and published page source, not only in App Builder storage.
+
+### Custom FAQ schemas
+
+Google stopped displaying FAQ rich results on May 7, 2026; see the [FAQ rich-result deprecation notice](https://developers.google.com/search/updates#faq-deprecation). Keep useful FAQ content and its formatting in the visible page body. If you retain `FAQPage` structured data for another consumer, use plain-text answers; otherwise, consider removing that schema without removing the visible FAQ. This retirement doesn't apply to other structured data, such as `Product` or `BreadcrumbList`.
+
 ## PDP (Product Detail Pages)
 
 ### Structured data
