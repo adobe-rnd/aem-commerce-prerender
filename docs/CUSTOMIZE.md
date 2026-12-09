@@ -16,7 +16,7 @@ Edge Delivery Services processes incoming BYOM HTML rather than serving it uncha
 
 - Convert rich-text source fields to readable plain text before assigning them to JSON-LD. Preserve word boundaries and the meaning of list items; don't copy HTML or HTML-encoded tags into the value.
 - Render the formatted version, including product and policy links, in the visible page body using the PDP or PLP templates. Keep the structured data consistent with that visible content.
-- Continue using JSON serialization and safe embedding in HTML. Plain-text conversion doesn't replace output escaping.
+- Escape the serialized JSON before it reaches `{{{ ldJson }}}` in `head.hbs`, for example `JSON.stringify(data).replace(/</g, '\\u003c')`. The default renderers don't do this, and only `description` is tag-stripped; `name`, `sku`, variant attributes, bundle option titles, `brand`, and breadcrumb names are inserted as-is. Plain-text conversion doesn't replace output escaping.
 - Check the JSON-LD and visible body in both the preview and published page source, not only in App Builder storage.
 
 ### Custom FAQ schemas
