@@ -10,9 +10,8 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-const striptags = require('striptags');
 const { getCategoryUrl, getProductUrl } = require('../utils');
-const { getProductPrice, getGTIN, getBrand } = require('../renderUtils');
+const { getProductPrice, getGTIN, getBrand, htmlToPlainText } = require('../renderUtils');
 
 function buildOffer(product, productUrl) {
   const price = getProductPrice(product);
@@ -47,11 +46,7 @@ function generatePlpLdJson(categoryData, products, breadcrumbs, context) {
     itemListElement: products.map((product, index) => {
       const productUrl = getProductUrl({ sku: product.sku, urlKey: product.urlKey }, context);
       const image = product.images?.find((img) => img.roles?.includes('image'))?.url || null;
-      const description = product.shortDescription
-        ? striptags(product.shortDescription)
-            .replace(/\r?\n|\r/g, '')
-            .trim()
-        : null;
+      const description = htmlToPlainText(product.shortDescription) || null;
       const offer = buildOffer(product, productUrl);
       const gtin = getGTIN(product);
       const brand = getBrand(product);
