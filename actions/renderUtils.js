@@ -288,20 +288,72 @@ function validateRequiredParams(params, requiredParams) {
   }
 }
 
+// Elements whose boundaries separate lines of text. Inline elements are removed without a separator.
+const TEXT_BLOCK_TAGS = [
+  'address',
+  'article',
+  'aside',
+  'blockquote',
+  'br',
+  'dd',
+  'div',
+  'dl',
+  'dt',
+  'figcaption',
+  'figure',
+  'footer',
+  'h1',
+  'h2',
+  'h3',
+  'h4',
+  'h5',
+  'h6',
+  'header',
+  'hr',
+  'li',
+  'main',
+  'nav',
+  'ol',
+  'p',
+  'pre',
+  'section',
+  'table',
+  'tbody',
+  'tfoot',
+  'thead',
+  'tr',
+  'ul',
+];
+// Table cells within a row are separated by a space.
+const TEXT_CELL_TAGS = ['td', 'th'];
+
+/**
+ * Converts an HTML fragment to plain text for structured data and meta tags.
+ * Paragraphs, headings, list items, and line breaks become separate lines; table cells are
+ * separated by spaces; inline tags are removed. Whitespace in the source collapses as it does
+ * in HTML. Character references are left as-is.
+ * @param {string} html The HTML fragment.
+ * @returns {string} Newline-delimited plain text, or an empty string.
+ */
+function htmlToPlainText(html) {
+  if (!html) return '';
+  const withoutInline = striptags(html.replace(/\s+/g, ' '), [...TEXT_BLOCK_TAGS, ...TEXT_CELL_TAGS]);
+  const withoutCells = striptags(withoutInline, TEXT_BLOCK_TAGS, ' ');
+  return striptags(withoutCells, [], '\n')
+    .split('\n')
+    .map((line) => line.replace(/ +/g, ' ').trim())
+    .filter(Boolean)
+    .join('\n');
+}
+
 /**
  * Finds the description of a product based on a priority list of fields.
  * @param {Object} product The product object.
  * @param {Array<string>} priority The list of fields to check for the description, in order of priority.
- * @returns {string} The description of the product.
+ * @returns {string} The plain-text description of the product.
  */
 function findDescription(product, priority = ['metaDescription', 'shortDescription', 'description']) {
-  return (
-    priority
-      .map((d) => product[d]?.trim() || '')
-      .map((d) => striptags(d))
-      .map((d) => d.replace(/\r?\n|\r/g, ''))
-      .find((d) => d.length > 0) || ''
-  );
+  return priority.map((d) => htmlToPlainText(product[d])).find((d) => d.length > 0) || '';
 }
 
 /**
@@ -458,6 +510,7 @@ module.exports = {
   processPublishedBatch,
   validateRequiredParams,
   findDescription,
+  htmlToPlainText,
   getPrimaryImage,
   getImageList,
   getFormatter,
