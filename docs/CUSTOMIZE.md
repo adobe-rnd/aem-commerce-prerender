@@ -10,7 +10,7 @@ Use plain text in JSON-LD text properties, including product `description` value
 
 JSON-LD is embedded in a `<script type="application/ld+json">` element. The browser doesn't execute that data as JavaScript, but the HTML parser still recognizes a literal `</script>` sequence as the end of the element. Untrusted content could close the element and inject markup, creating a cross-site scripting (XSS) risk. See the [HTML standard's script-content restrictions](https://html.spec.whatwg.org/multipage/scripting.html#restrictions-for-contents-of-script-elements).
 
-Edge Delivery Services processes incoming BYOM HTML rather than serving it unchanged; see the [BYOM source format requirements](https://www.aem.live/developer/byom). HTML in JSON-LD values can be encoded during preview or publication even if the generated file in App Builder storage contains literal tags. Treat this protective encoding as expected behavior. Change the generated data rather than bypassing publication protections or decoding the published values to restore HTML.
+Edge Delivery Services processes incoming BYOM HTML rather than serving it unchanged. HTML in JSON-LD values can be encoded during preview or publication even if the generated file in App Builder storage contains literal tags. Treat this protective encoding as expected behavior. Change the generated data rather than bypassing publication protections or decoding the published values to restore HTML. For details, see [Keep HTML out of JSON-LD](https://experienceleague.adobe.com/en/tools/commerce-storefront/setup/configuration/aem-prerender/#keep-html-out-of-json-ld) in the Commerce Storefront documentation.
 
 ### Customization checklist
 
