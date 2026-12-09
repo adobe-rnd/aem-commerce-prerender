@@ -433,8 +433,8 @@ describe('pdp-renderer', () => {
 
       const $ = cheerio.load(response.body);
       expect($('head > meta')).toHaveLength(8);
-      expect($('head > meta[name="description"]').attr('content')).toMatchInlineSnapshot(
-        `"The Crown Summit Backpack is equally at home in a gym locker, study cube or a pup tent, so be sure yours is packed with books, a bag lunch, water bottles, yoga block, laptop, or whatever else you want in hand. Rugged enough for day hikes and camping trips, it has two large zippered compartments and padded, adjustable shoulder straps.Top handle.Grommet holes.Two-way zippers.H 20" x W 14" x D 12".Weight: 2 lbs, 8 oz. Volume: 29 L."`,
+      expect($('head > meta[name="description"]').attr('content')).toBe(
+        'The Crown Summit Backpack is equally at home in a gym locker, study cube or a pup tent, so be sure yours is packed with books, a bag lunch, water bottles, yoga block, laptop, or whatever else you want in hand. Rugged enough for day hikes and camping trips, it has two large zippered compartments and padded, adjustable shoulder straps.\nTop handle.\nGrommet holes.\nTwo-way zippers.\nH 20" x W 14" x D 12".\nWeight: 2 lbs, 8 oz. Volume: 29 L.',
       );
       expect($('head > meta[name="keywords"]').attr('content')).toEqual('backpack, hiking, camping');
       expect($('head > meta[name="image"]').attr('content')).toEqual(
@@ -464,7 +464,7 @@ describe('pdp-renderer', () => {
         '@id': 'https://store.com/products/crown-summit-backpack/24-mb03',
         '@type': 'Product',
         description:
-          'The Crown Summit Backpack is equally at home in a gym locker, study cube or a pup tent, so be sure yours is packed with books, a bag lunch, water bottles, yoga block, laptop, or whatever else you want in hand. Rugged enough for day hikes and camping trips, it has two large zippered compartments and padded, adjustable shoulder straps.Top handle.Grommet holes.Two-way zippers.H 20" x W 14" x D 12".Weight: 2 lbs, 8 oz. Volume: 29 L.',
+          'The Crown Summit Backpack is equally at home in a gym locker, study cube or a pup tent, so be sure yours is packed with books, a bag lunch, water bottles, yoga block, laptop, or whatever else you want in hand. Rugged enough for day hikes and camping trips, it has two large zippered compartments and padded, adjustable shoulder straps.\nTop handle.\nGrommet holes.\nTwo-way zippers.\nH 20" x W 14" x D 12".\nWeight: 2 lbs, 8 oz. Volume: 29 L.',
         gtin: '',
         image: 'http://www.aemshop.net/media/catalog/product/m/b/mb03-black-0.jpg',
         name: 'Crown Summit Backpack',

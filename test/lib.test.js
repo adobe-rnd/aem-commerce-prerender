@@ -10,7 +10,7 @@ OF ANY KIND, either express or implied. See the License for the specific languag
 governing permissions and limitations under the License.
 */
 
-const { findDescription, getPrimaryImage, extractPathDetails, generatePriceString, prepareBaseTemplate } = require('../actions/renderUtils');
+const { findDescription, htmlToPlainText, getPrimaryImage, extractPathDetails, generatePriceString, prepareBaseTemplate } = require('../actions/renderUtils');
 
 describe('lib', () => {
     test('findDescription', () => {
@@ -24,6 +24,26 @@ describe('lib', () => {
         expect(findDescription(product, ['shortDescription', 'description'])).toBe('Short description');
         expect(findDescription({ ...product, shortDescription: null }, ['shortDescription', 'description'])).toBe('Full description');
         expect(findDescription({}, ['description'])).toBe('');
+    });
+
+    test('findDescription separates block-level content', () => {
+        const product = {
+            metaDescription: '',
+            shortDescription: '<p>Soft cotton.</p><p>Machine <b>wash</b>.</p><ul><li>Red</li><li>Blue</li></ul>',
+        };
+
+        expect(findDescription(product)).toBe('Soft cotton.\nMachine wash.\nRed\nBlue');
+    });
+
+    test('htmlToPlainText', () => {
+        expect(htmlToPlainText('Line one<br>Line two<br/>Line three')).toBe('Line one\nLine two\nLine three');
+        expect(htmlToPlainText('<h2>Care</h2><ol><li>Wash cold</li><li>Dry flat</li></ol>')).toBe('Care\nWash cold\nDry flat');
+        expect(htmlToPlainText('<table><tr><th>Material</th><td>Cotton</td></tr><tr><th>Fit</th><td>Slim</td></tr></table>')).toBe('Material Cotton\nFit Slim');
+        expect(htmlToPlainText('<P CLASS="lead">Top</P><DIV>Bottom</DIV>')).toBe('Top\nBottom');
+        expect(htmlToPlainText('Soft<em>er</em> <a href="/care">care</a> guide')).toBe('Softer care guide');
+        expect(htmlToPlainText('  Line one\r\n   Line two  ')).toBe('Line one Line two');
+        expect(htmlToPlainText('<p> </p><p>&nbsp;Only</p>')).toBe('&nbsp;Only');
+        expect(htmlToPlainText(null)).toBe('');
     });
 
     test('getPrimaryImage', () => {
